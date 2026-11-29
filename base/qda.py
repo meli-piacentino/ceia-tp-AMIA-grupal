@@ -43,3 +43,19 @@ class TensorizedQDA(QDA):
     def _predict_one(self, x):
         # return the class that has maximum a posteriori probability
         return np.argmax(self.log_a_priori + self._predict_log_conditionals(x))
+
+
+class FasterQDA(TensorizedQDA):
+    # Punto 3: eliminar el for de predict procesando todas las observaciones en una sola pasada.
+    # La forma cuadrática genera una matriz n×n intermedia (ver punto 4).
+
+    def predict(self, X):
+        raise NotImplementedError("Punto 3: implementar FasterQDA")
+
+
+class EfficientQDA(TensorizedQDA):
+    # Punto 6: reimplementar usando diag(A·B) = sum(A ⊙ Bᵀ, axis=1)
+    # para evitar materializar la matriz n×n.
+
+    def predict(self, X):
+        raise NotImplementedError("Punto 6: implementar EfficientQDA")
