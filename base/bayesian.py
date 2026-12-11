@@ -4,9 +4,13 @@ class BaseBayesianClassifier:
   def __init__(self):
     pass
 
-  def _estimate_a_priori(self, y):
+  def _estimate_a_priori(self, y): # Estimación de las probabilidades a priori
     a_priori = np.bincount(y.flatten().astype(int)) / y.size
+    # y.flatten(): convierte las etiquetas en un vector unidimensional.
+    # astype(int): convierte las etiquetas a enteros.
     # Q3: para que sirve bincount?
+    # np.bincount(): cuenta cuántas veces aparece cada clase.
+    # / y.size: divide cada frecuencia por la cantidad total de observaciones.
     return np.log(a_priori)
 
   def _fit_params(self, X, y):
@@ -32,7 +36,11 @@ class BaseBayesianClassifier:
     y_hat = np.empty(m_obs, dtype=int)
 
     for i in range(m_obs):
+      # El código recorre las observaciones mediante un for:
       y_hat[i] = self._predict_one(X[:,i].reshape(-1,1))
+      # Extrae la columna correspondiente y la convierte en un vector columna de dimensiones (p,1).
+      # _predict_one, se encarga de clasificar esa observación.
+      # Entonces, si tenemos n observaciones, el método realiza n predicciones individuales.
 
     # return prediction as a row vector (matching y)
     return y_hat.reshape(1,-1)
