@@ -61,3 +61,24 @@ class QDA_Chol3(BaseBayesianClassifier):
     y = L_inv @ unbiased_x
 
     return np.log(L_inv.diagonal().prod()) -0.5 * (y**2).sum()
+
+class TensorizedChol(QDA_Chol3):
+
+    def _fit_params(self, X, y):
+        super()._fit_params(X, y)
+
+        # 1. Apilar en tensores
+        self.tensor_L_invs = np.stack(self.L_invs) # (k, p, p)
+        self.tensor_means = np.stack(self.means) # (k, p, 1)
+        self.tensor_log_det = np.log(self.tensor_L_invs.diagonal(axis1=1, axis2=2).prod(axis=1)) # (k,) → log ∏ diag(Lₖ⁻¹) 
+
+    # 2. Predict log conditionals
+    def _predict_log_conditionals(self, x):
+        unbiased_x =  x - self.tensor_means # (k, p, 1)
+        z = self.tensor_L_invs @ unbiased_x # (k, p, 1)
+        quadratic_form = (z**2).sum(axis=1).flatten() # (k,)
+        return self.tensor_log_det - 0.5 * quadratic_form # (k,)
+
+    def _predict_one(self, x):
+        # igual que en TensorizedQDA: prior + condicional para todas las clases, y argmax
+        return np.argmax(self.log_a_priori + self._predict_log_conditionals(x))
